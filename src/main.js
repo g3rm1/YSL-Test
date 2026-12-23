@@ -22,7 +22,8 @@ const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(20, 1, .5, 60
 const turn = new THREE.Group(); scene.add(turn);
 
 const F = { ppu: 0, y: .7 }, view = { yaw: 0, pitch: 0 };
-let W = innerWidth || 1, H = innerHeight || 1, stage = 'load', small = W <= 900;
+const tall = matchMedia('(max-width:900px) and (max-aspect-ratio:5/4)'); // même seuil que style.css
+let W = innerWidth || 1, H = innerHeight || 1, stage = 'load', small = tall.matches;
 function frameGoal() {
   if (stage === 'result') return small ? { ppu: min(W * .445, H * .225), y: .49 } : { ppu: min(H * .385, W * .222), y: .79 };
   return small ? { ppu: min(W * .40, H * .215), y: .50 } : { ppu: min(H * .35, W * .198), y: .715 };
@@ -41,14 +42,14 @@ const probe = document.createElement('canvas').getContext('2d');
 const width = s => { probe.font = '700 100px Heros, Helvetica, Arial'; return probe.measureText(s).width / 100 - .045 * s.length; };
 let word = { kind: 'clock' };
 function layoutGiant() {
-  const st = (b, o) => { b.style.cssText = Object.entries(o).map(([k, v]) => `${k}:${v}`).join(';'); }, pad = small ? 14 : max(20, W * .028);
+  const st = (b, o) => { b.style.cssText = Object.entries(o).map(([k, v]) => `${k}:${v}`).join(';'); }, pad = small ? 14 : max(20, W * .028), low = !small && (H <= 500 || W <= 900), foot = H <= 360 ? 190 : 206; // low : écran bas, le mot s'arrête au-dessus des textes
   if (word.kind === 'clock') {
-    const s = small ? min((W / 2 - 18) / width('00'), H * .25) : min(W * .315, H * .62), top = small ? H * .125 : H * .15;
+    const s = small ? min((W / 2 - 18) / width('00'), H * .25) : low ? min(W * .315, H * .5, (H - foot - 46) / .735) : min(W * .315, H * .62), top = small ? H * .125 : low ? 46 : H * .15;
     st(g1, { left: pad - s * .035 + 'px', top: top + 'px', 'font-size': s + 'px' }); st(g2, { right: pad + 'px', top: top + 'px', 'font-size': s + 'px' });
   } else {
     const two = small && word.b, a = two ? word.a : [word.a, word.b].filter(Boolean).join(' ');
-    const fit = t => min((W - pad * 2) / width(t), H * (small ? .30 : .52));
-    const s = fit(a), top = small ? (word.kind === 'name' ? max(106, H * .135) : H * .095) : max(64, H * (word.kind === 'name' ? .10 : .13)) + (a.includes('À') ? s * .16 : 0); g1.textContent = a; g2.textContent = two ? word.b : '';
+    const fit = t => min((W - pad * 2) / width(t), H * (small ? .30 : low ? (H <= 360 ? .36 : .42) : .52));
+    const s = fit(a) * (low && W <= 760 && a.includes('À') ? .85 : 1), top = small ? (word.kind === 'name' ? max(106, H * .135) : H * .095) : (low ? 50 : max(64, H * (word.kind === 'name' ? .10 : .13))) + (a.includes('À') ? s * .16 : 0); g1.textContent = a; g2.textContent = two ? word.b : '';
     const x = (t, s) => (W - width(t) * s) / 2 - s * .03;
     st(g1, { left: x(a, s) + 'px', top: top + 'px', 'font-size': s + 'px' });
     if (two) { const q = fit(word.b); st(g2, { left: x(word.b, q) + 'px', top: top + s * .80 + 'px', 'font-size': q + 'px' }); }
@@ -60,7 +61,7 @@ function showClock(m) { m = Math.round(m); clock = m; const k = ((m % 1440) + 14
 const mins = h => { const [a, b] = h.split(':').map(Number); return a * 60 + b + (a < 12 ? 1440 : 0); };
 let roll = null; const rollTo = (h, dur = 1.5) => new Promise(r => { roll = { a: clock, b: mins(h), t: 0, dur: calm ? .01 : dur, r }; });
 
-function resize() { W = innerWidth || 1; H = innerHeight || 1; small = W <= 900; R.setPixelRatio(pr); R.setSize(W, H, false); layoutGiant(); }
+function resize() { W = innerWidth || 1; H = innerHeight || 1; small = tall.matches; R.setPixelRatio(pr); R.setSize(W, H, false); layoutGiant(); }
 
 // ————— plateau
 const silk = clothMaterial(), hidden = new Hidden(IDS), cloth = new Cloth(hidden, { N: fine ? 72 : 60 });

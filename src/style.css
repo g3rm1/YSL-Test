@@ -91,4 +91,6 @@ section.out{opacity:0;transition:opacity .4s}
   #note{font-size:11px;right:auto;left:0;width:100%;top:auto;bottom:2px;text-align:center}
 }
 @media(min-aspect-ratio:1251/1000) and (max-width:760px),(min-aspect-ratio:1251/1000) and (max-height:360px){#fact{display:none}.r{width:27.5vw}.row{padding:7px 0 6px;font-size:13px}#hold{width:108px;height:108px}}
+/* dans un cadre, glisser le doigt verticalement fait défiler la page hôte, sauf quand il faut tirer la soie */
+body.embed{overscroll-behavior:auto}.embed:not(.pull) #gl{touch-action:pan-y}
 @media(prefers-reduced-motion:reduce){.in>*,.in.r>*{animation:none}.row{transition:opacity .3s}}

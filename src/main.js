@@ -227,11 +227,11 @@ async function save() {
 // ————— branchements
 $('#go').onclick = () => begin(true); $('#gomute').onclick = () => begin(false); $('#sound').onclick = () => { audio.toggle(); label(); }; $('#again').onclick = again; $('#back').onclick = back; $('#save').onclick = save;
 for (const id of ['cinq', 'loulou', 'kate', 'jour', 'icare']) { const b = document.createElement('button'); b.type = 'button'; b.dataset.id = id; b.textContent = RESULT[id].name; b.onclick = () => { if (shown !== id) { audio.click(); card(id); } }; $('#index').append(b); }
-$('#index').hidden = true; addEventListener('resize', resize); if (!fine) body.classList.add('touch');
+$('#index').hidden = true; addEventListener('resize', resize); if (!fine) body.classList.add('touch'); if (self !== top) body.classList.add('embed'); // intégré dans une page : voir style.css
 
 const TL = new THREE.TextureLoader(), [ma, le] = await Promise.all([TL.loadAsync(marbleURL), TL.loadAsync(leatherURL), document.fonts.load('700 100px Heros'), document.fonts.load('400 17px Heros')]);
 ma.colorSpace = THREE.SRGBColorSpace; ma.wrapS = ma.wrapT = THREE.MirroredRepeatWrapping; ma.anisotropy = 8; plinth.material.map = ma; mats = materials(le);
 resize(); studio.set('soir', 0); home(); requestAnimationFrame(t => { last = t; loop(t); });
 // les sacs se fabriquent en coulisses pendant l'introduction
-(async () => { for (const id of IDS) { await wait(calm ? .1 : 1.1); if (stage === 'result') break; const b = getBag(id); if (!b.visible) { b.visible = true; const v = turn.visible; await R.compileAsync(b, cam, scene).catch(() => {}); b.visible = shown === id; turn.visible = v; } } })();
+(async () => { for (const id of IDS) { await wait(calm ? .1 : 1.1); if (stage === 'result') break; await R.compileAsync(getBag(id), cam, scene).catch(() => {}); } })(); // sans jamais les rendre visibles : ce serait dévoiler la fin
 if (LAB) window.lab = { silk, audio, demo(id, a, m) { ++run; ans = a; late = m; if (stage !== 'result') { res = id; day(); } else { res = id; card(id, true); } }, pull(id) { ++run; ans = [1, 2, 3, 2, 3, 0]; late = 37; res = id; hidden.goal = IDS.map(i => +(i === id)); getBag(id); word = { kind: 'clock' }; showClock(mins('05:07')); layoutGiant(); show('quiz'); finale(); }, cam, scene, R, F, view, update, render, cloth, hidden, studio, get state() { return { stage, qi, ans, late, res, shown }; }, skip(n) { for (let i = 0; i < n; i++) update(1 / 40); render(); }, poster, card, set res(v) { res = v; } };

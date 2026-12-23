@@ -35,10 +35,10 @@ export const Q = [
 ];
 export const FINAL = { h: '05:07', q: 'Tirez la soie.' };
 export const RESULT = {
-  cinq: { name: 'Le 5 à 7', line: 'Vous avez l’art de disparaître sans jamais manquer. On vous cherche encore, vous êtes déjà ailleurs.', fact: 'Hobo en cuir lisse, bandoulière à boucles, crochet monogramme.' },
-  loulou: { name: 'Loulou', line: 'Vous entrez, la pièce se réchauffe. Vous n’organisez pas la fête : elle vous suit.', fact: 'Cuir matelassé en Y, double chaîne. Il porte le nom de Loulou de la Falaise, amie et muse d’Yves Saint Laurent.' },
-  kate: { name: 'Kate', line: 'Peu de mots, aucun de trop. La nuit vous va parce que vous ne lui demandez rien.', fact: 'Pochette à rabat en cuir lisse, chaîne et pompon.' },
-  jour: { name: 'Sac de Jour', line: 'Vous saviez déjà comment la soirée finirait. Le pouvoir, chez vous, ne fait pas de bruit.', fact: 'Cabas architecturé, soufflets accordéon, cadenas gainé de cuir.' },
+  cinq: { name: 'Le 5 à 7', line: 'Vous avez l’art de disparaître sans jamais manquer. On vous cherche encore, vous êtes déjà ailleurs.', fact: 'Petit hobo en cuir lisse, bandoulière réglable, fermoir monogramme.' },
+  loulou: { name: 'Loulou', line: 'Vous entrez, la pièce se réchauffe. Vous n’organisez pas la fête : elle vous suit.', fact: 'Rabat en pointe, cuir matelassé en Y, double chaîne. Il porte le nom de Loulou de la Falaise, amie et muse d’Yves Saint Laurent.' },
+  kate: { name: 'Kate', line: 'Peu de mots, aucun de trop. La nuit vous va parce que vous ne lui demandez rien.', fact: 'Pochette à rabat en cuir grainé, longue chaîne dorée.' },
+  jour: { name: 'Sac de Jour', line: 'Vous saviez déjà comment la soirée finirait. Le pouvoir, chez vous, ne fait pas de bruit.', fact: 'Cabas architecturé en cuir grainé, soufflets accordéon, cadenas argenté.' },
   icare: { name: 'Icare', line: 'Trop près du soleil, et alors. Vous n’avez jamais su faire petit, et personne ne vous le demande.', fact: 'Cabas maxi, agneau matelassé, monogramme démesuré.' },
 };
 export const holdIndex = m => Q[1].a.findIndex(o => m < o.max);

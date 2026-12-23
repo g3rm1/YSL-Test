@@ -69,7 +69,7 @@ const sheet = new THREE.Mesh(cloth.geo, silk.m); sheet.castShadow = sheet.receiv
 const plinth = (() => { const g = new THREE.BoxGeometry(1.9, 3.4, 1.6), uv = g.attributes.uv, S = [[.47, 1], [.47, 1], [.56, .47], [.56, .47], [.56, 1], [.56, 1]]; for (let i = 0; i < uv.count; i++) { const [a, b] = S[i / 4 | 0]; uv.setXY(i, .24 + uv.getX(i) * a, uv.getY(i) * b); } const m = new THREE.Mesh(g, new THREE.MeshPhysicalMaterial({ roughness: .24, clearcoat: .5, clearcoatRoughness: .06 })); m.position.y = -1.7; m.receiveShadow = m.castShadow = true; return m; })();
 scene.add(plinth);
 let mats; const bags = {}; let shown = null;
-const getBag = id => { if (!bags[id]) { const b = new THREE.Group(); b.add(BAGS.find(x => x.id === id).build(mats), contact()); b.visible = false; turn.add(b); bags[id] = b; } return bags[id]; };
+const getBag = id => { if (!bags[id]) { const b = new THREE.Group(), B = BAGS.find(x => x.id === id); b.add(B.build(mats), contact(B.foot)); b.visible = false; turn.add(b); bags[id] = b; } return bags[id]; };
 function showBag(id) { for (const k in bags) bags[k].visible = false; shown = id; if (id) getBag(id).visible = true; }
 
 // ————— pointeur : on caresse, on tire

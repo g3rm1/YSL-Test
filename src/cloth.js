@@ -15,11 +15,11 @@ const arch = (pts, zc, hz, r) => { // anse vue par la soie : une lame pleine sou
 };
 const mirror = p => [...p, ...p.slice(0, -1).reverse().map(([x, y, z]) => [-x, y, z])];
 const SHAPES = {
-  cinq: () => { const s = arch(mirror([[-.71, .5], [-.715, .9], [-.6, 1.21], [-.36, 1.47], [0, 1.565]]), 0, .14, .10); return (x, y, z) => min(box(x, y - .34, z, .755, .36, .19, .16), s(x, y, z)); },
-  loulou: () => { const s = arch(mirror([[-.7, .6], [-.7, .98], [-.6, 1.22], [-.34, 1.42], [0, 1.48]]), 0, .15, .10); return (x, y, z) => min(box(x, y - .44, z, .745, .47, .33, .17), s(x, y, z)); },
-  kate: () => { const s = arch(mirror([[-.66, .5], [-.69, .86], [-.6, 1.13], [-.34, 1.36], [0, 1.445]]), -.02, .13, .10); return (x, y, z) => min(box(x, y - .35, z, .70, .385, .22, .07), s(x, y, z)); },
-  jour: () => { const s = arch(mirror([[-.31, .7], [-.30, 1.1], [-.235, 1.31], [0, 1.455]]), 0, .31, .06); return (x, y, z) => min(box(x, y - .485, z, .755, .52, .355, .05), s(x, y, z)); },
-  icare: () => { const s = arch(mirror([[-.44, .8], [-.44, 1.1], [-.39, 1.36], [-.24, 1.61], [0, 1.695]]), 0, .15, .10); return (x, y, z) => { const t = max(0, min(1, y / 1.06)); return min(box(x, y - .53, z, .76 + .18 * t, .56, .26 - .1 * t, .07), s(x, y, z)); }; },
+  cinq: () => { const s = arch(mirror([[-.60, .6], [-.555, 1.10], [-.473, 1.29], [-.36, 1.50], [-.24, 1.68], [0, 1.80]]), 0, .14, .12); return (x, y, z) => min(box(x, y - .40, z, .69, .42, .22, .14), s(x, y, z)); },
+  loulou: () => { const s = arch(mirror([[-.44, .5], [-.35, 1.12], [-.262, 1.62], [-.15, 1.75], [0, 1.80]]), 0, .15, .12); return (x, y, z) => min(box(x, y - .365, z, .64, .385, .25, .11), s(x, y, z)); },
+  kate: () => { const s = arch(mirror([[-.44, .5], [-.352, 1.26], [-.302, 1.49], [-.16, 1.74], [0, 1.79]]), -.02, .15, .12); return (x, y, z) => min(box(x, y - .385, z, .62, .405, .17, .06), s(x, y, z)); },
+  jour: () => { const s = arch(mirror([[-.281, .8], [-.281, 1.18], [-.22, 1.48], [0, 1.67]]), 0, .30, .06); return (x, y, z) => min(box(x, y - .555, z, .77, .575, .35, .05), s(x, y, z)); },
+  icare: () => { const s = arch(mirror([[-.39, .95], [-.36, 1.27], [-.30, 1.52], [-.20, 1.68], [0, 1.79]]), 0, .13, .10); return (x, y, z) => { const t = max(0, min(1, y / 1.05)); return min(box(x, y - .53, z, .73 + .22 * t, .55, .24 - .10 * t, .07), s(x, y, z)); }; },
 };
 export class Hidden {
   constructor(ids) {
@@ -70,6 +70,7 @@ export class Cloth {
       const fw = s & 1; // balayage alterné
       for (let jj = 0; jj < N; jj++) { const j = fw ? N - 1 - jj : jj; for (let aa = 0; aa < N; aa++) { const a = fw ? N - 1 - aa : aa, i = (j * N + a) * 3; if (a < N - 1) link(i, i + 3, L, cs); if (j < N - 1) link(i, i + S3, L, cs); if (a < N - 1 && j < N - 1) { link(i, i + S3 + 3, D2, 25); link(i + 3, i + S3, D2, 25); } if (a < N - 2) link(i, i + 6, 2 * L, cb); if (j < N - 2) link(i, i + 2 * S3, 2 * L, cb); } }
       if (g) for (let k = 0; k < g.ids.length; k++) { const i = g.ids[k] * 3, e = .35; p[i] += (g.to.x + g.off[k * 3] * g.gather - p[i]) * e; p[i + 1] += (g.to.y + g.off[k * 3 + 1] * g.gather - p[i + 1]) * e; p[i + 2] += (g.to.z + g.off[k * 3 + 2] * g.gather - p[i + 2]) * e; }
+      if (this.solid && !g) { const m = (N - 1) / 2 | 0; for (let j = m - 3; j <= m + 4; j++) for (let a = m - 3; a <= m + 4; a++) { const i = (j * N + a) * 3; p[i] *= .97; p[i + 2] *= .97; } } // le centre du carré reste au-dessus du sac
       if (this.solid) this.collide(ax, az);
       const ih = 1 / h; for (let i = 0; i < n * 3; i++) { let u = (p[i] - q[i]) * ih; v[i] = u > 14 ? 14 : u < -14 ? -14 : u; }
     }
@@ -78,7 +79,7 @@ export class Cloth {
   }
   get slumped() { let m = -9; for (let i = 1; i < this.n * 3; i += 3) if (this.p[i] > m) m = this.p[i]; return m < this.h.top - .22; }
   collide(ax, az) {
-    const { p, q, n, h } = this, f = h.f, sx = (NX - 1) / (2 * BX), sy = (NY - 1) / (BY1 - BY0), sz = (NZ - 1) / (2 * BZ), R = .018, J = NX, K = NX * NY;
+    const { p, q, n, h } = this, f = h.f, sx = (NX - 1) / (2 * BX), sy = (NY - 1) / (BY1 - BY0), sz = (NZ - 1) / (2 * BZ), R = .018, J = NX, K = NX * NY, crest = h.top - .30;
     for (let i = 0; i < n * 3; i += 3) {
       let x = p[i], y = p[i + 1], z = p[i + 2], hit = 0;
       if (x > -BX && x < BX && y > BY0 && y < BY1 && z > -BZ && z < BZ) {
@@ -86,7 +87,7 @@ export class Cloth {
         const A = f[o], B = f[o + 1], C = f[o + J], D = f[o + J + 1], E = f[o + K], F = f[o + K + 1], H = f[o + K + J], I = f[o + K + J + 1];
         const ab = A + (B - A) * u, cd = C + (D - C) * u, ef = E + (F - E) * u, hi = H + (I - H) * u, d0 = ab + (cd - ab) * v, d1 = ef + (hi - ef) * v, d = d0 + (d1 - d0) * w;
         if (d < R) {
-          let nx = (((B - A) * (1 - v) + (D - C) * v) * (1 - w) + ((F - E) * (1 - v) + (I - H) * v) * w) * sx, ny = ((cd - ab) * (1 - w) + (hi - ef) * w) * sy, nz = (d1 - d0) * sz; const l = sqrt(nx * nx + ny * ny + nz * nz) + 1e-6, k = min(.05, (R - d) / max(l, .4)) / l; x += nx * k; y += ny * k; z += nz * k; hit = ny > l * .45 ? 1 : .42;
+          let nx = (((B - A) * (1 - v) + (D - C) * v) * (1 - w) + ((F - E) * (1 - v) + (I - H) * v) * w) * sx, ny = ((cd - ab) * (1 - w) + (hi - ef) * w) * sy, nz = (d1 - d0) * sz; const l = sqrt(nx * nx + ny * ny + nz * nz) + 1e-6, k = min(.05, (R - d) / max(l, .4)) / l; x += nx * k; y += ny * k; z += nz * k; hit = ny > l * .45 ? (y > crest ? 1.56 : 1) : .42; // au sommet la soie adhère : sinon elle finit par glisser des anses étroites
         }
       }
       // socle de marbre

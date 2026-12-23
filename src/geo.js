@@ -35,16 +35,6 @@ export function surface(fn, nu, nv, { flip = false, uvScale = [1, 1], closeU = f
 // répartition resserrée vers les bords (−1..1)
 const edgeSpace = t => { const s = t * 2 - 1; return sin(s * PI / 2) * .75 + s * .25; };
 
-/** Coussin : deux faces bombées cousues sur un même contour. */
-export function pillow({ hw, y, depth, quilt = () => 0, a = 2.6, b = .5, nu = 200, nv = 160, zOff = 0, uv = [4, 3], faces = [1, -1] }) {
-  return faces.map(s => surface((U, V, o) => {
-    const u = edgeSpace(U), v = edgeSpace(V), t = (v + 1) / 2;
-    const p = pow(max(0, 1 - pow(abs(u), a)), b) * pow(max(0, 1 - pow(abs(v), a)), b);
-    const x = hw(t) * u, yy = y(t, u);
-    o[0] = x; o[1] = yy; o[2] = s * (depth(t) * p + quilt(x, yy) * smooth(p, 0, .5)) + zOff;
-  }, nu, nv, { flip: s < 0, uvScale: uv }));
-}
-
 /** Bloc aux arêtes douces, section rectangle arrondi, avec profil libre. */
 export function slab({ w, d, h, r = .03, rc = .05, taperW = 0, taperD = 0, y0 = 0, nu = 96, nv = 40, uv = [6, 2] }) {
   const path = []; const seg = 7;
@@ -77,14 +67,15 @@ export function rrect(W, D, R, s) {
 export const curve = (pts, closed = false, tension = .5) => new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)), closed, 'centripetal', tension);
 
 /** Ruban de cuir (bandoulière) à tranche arrondie. dir(t) → vecteur largeur. */
-export function ribbon(c, width, thick, dir, n = 160, uv = [1, 14]) {
+export function ribbon(c, width, thick, dir, n = 160, uv = [1, 14], puff = null) {
   const P = c.getSpacedPoints(n), tan = P.map((_, i) => new THREE.Vector3().subVectors(P[min(n, i + 1)], P[max(0, i - 1)]).normalize());
-  const m = 28, B = new THREE.Vector3(), N = new THREE.Vector3();
+  const m = puff ? 64 : 40, B = new THREE.Vector3(), N = new THREE.Vector3();
   return surface((U, V, o) => {
     const i = Math.round(V * n), T = tan[i], w = (typeof width === 'function' ? width(V) : width) / 2;
     B.copy(dir(V)).addScaledVector(T, -B.dot(T)).normalize(); N.crossVectors(T, B);
-    const a = U * 2 * PI, ca = cos(a), sa = sin(a);
-    const x = w * sign(ca) * pow(abs(ca), .28), z = thick / 2 * sign(sa) * pow(abs(sa), .55);
+    // deux faces à mailles régulières, tranches arrondies ; « puff » gonfle le pan (matelassé)
+    const f = U < .5 ? 1 : -1; let k = U >= 1 ? 1 : 1 - 2 * ((U * 2) % 1); if (!puff) k = sin(k * PI / 2) * .7 + k * .3; const h = abs(k), x = U >= 1 ? w : f * w * k;
+    const z = U >= 1 ? 0 : f * (thick / 2 * sqrt(max(0, 1 - pow(h, puff ? 10 : 2 + 1.6 * w / thick))) + (puff ? puff(x, V) * smooth(1 - h, 0, .22) : 0));
     const cap = V < .004 || V > .996 ? 0 : 1;
     o[0] = P[i].x + B.x * x * cap + N.x * z * cap; o[1] = P[i].y + B.y * x * cap + N.y * z * cap; o[2] = P[i].z + B.z * x * cap + N.z * z * cap;
   }, m, n, { uvScale: uv, closeU: true });
@@ -92,14 +83,14 @@ export function ribbon(c, width, thick, dir, n = 160, uv = [1, 14]) {
 export const tube = (c, r, n = 120, m = 18) => new THREE.TubeGeometry(c, n, r, m, false);
 
 /** Chaîne gourmette : maillons torsadés instanciés le long d'une courbe. */
-export function chain(c, mat, { size = .034, wire = .0095, pitch = .043, squash = .7 } = {}) {
-  const L = c.getLength(), n = Math.round(L / pitch), g = new THREE.TorusGeometry(size, wire, 10, 22); g.scale(1.12, squash, 1);
+export function chain(c, mat, { size = .034, wire = .0095, pitch = .043, squash = .7, curb = false } = {}) {
+  const L = c.getLength(), n = Math.round(L / pitch), g = new THREE.TorusGeometry(size, wire, 10, 22); curb ? g.scale(1.42, .78, 1.25).rotateZ(.70).rotateX(.50) : g.scale(1.12, squash, 1);
   const im = new THREE.InstancedMesh(g, mat, n + 1), M = new THREE.Matrix4(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), up = new THREE.Vector3(0, 0, 1);
   const q = new THREE.Quaternion(), tw = new THREE.Quaternion();
   for (let i = 0; i <= n; i++) {
     const t = i / n, p = c.getPointAt(t); X.copy(c.getTangentAt(t));
     Y.crossVectors(up, X); if (Y.lengthSq() < 1e-4) Y.set(0, 1, 0); Y.normalize(); Z.crossVectors(X, Y);
-    M.makeBasis(X, Y, Z); q.setFromRotationMatrix(M); tw.setFromAxisAngle(new THREE.Vector3(1, 0, 0), .62 + (i % 2) * .5); q.multiply(tw);
+    M.makeBasis(X, Y, Z); q.setFromRotationMatrix(M); tw.setFromAxisAngle(new THREE.Vector3(1, 0, 0), curb ? 0 : .62 + (i % 2) * .5); q.multiply(tw);
     M.compose(p, q, new THREE.Vector3(1, 1, 1)); im.setMatrixAt(i, M);
   }
   im.castShadow = im.receiveShadow = true; return im;

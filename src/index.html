@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sous la soie</title>
+<meta name="description" content="Une nuit, six choix. Sous la soie, votre sac. Concept non officiel, sans lien avec la maison Saint Laurent.">
+<meta name="theme-color" content="#000000">
+<style>/*FONTS*//*CSS*/</style>
+</head>
+<body data-stage="load">
+<div id="giant" aria-hidden="true"><b></b><b></b></div>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div id="shade" aria-hidden="true"></div>
+
+<header>
+  <span id="mark">SAINT LAURENT</span>
+  <nav id="index" aria-label="Les cinq sacs"></nav>
+  <button id="sound" type="button" aria-pressed="false">Son : non</button>
+</header>
+
+<main>
+  <section id="intro">
+    <div class="l"><h1>Sous la soie</h1><p>Une nuit, six choix.<br>Au bout, votre sac.</p></div>
+    <div class="r"><button class="row" id="go" type="button">Entrer avec le son</button><button class="row" id="gomute" type="button">Entrer en silence</button></div>
+  </section>
+  <section id="quiz" hidden>
+    <div class="l"><h2 id="q" tabindex="-1"></h2><p id="hint" aria-live="polite"></p><button id="back" type="button" hidden>Revenir</button></div>
+    <div class="r" id="a"></div>
+  </section>
+  <section id="result" hidden>
+    <div class="l"><h2 id="name" tabindex="-1"></h2><p id="line"></p><p class="s" id="fact"></p></div>
+    <div class="r"><p class="s" id="night"></p><button class="row" id="save" type="button">Enregistrer mon image</button><button class="row" id="again" type="button">Revivre la nuit</button></div>
+  </section>
+</main>
+<small id="note">Concept non officiel</small>
+<div id="flash" aria-hidden="true"></div>
+<noscript>Cette expérience a besoin de JavaScript.</noscript>
+<script type="module">/*JS*/</script>
+</body>
+</html>

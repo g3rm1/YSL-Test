@@ -1,0 +1,17 @@
+{
+  "name": "sous-la-soie",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "esbuild": "^0.25.9",
+    "three": "^0.180.0"
+  },
+  "type": "module",
+  "private": true
+}

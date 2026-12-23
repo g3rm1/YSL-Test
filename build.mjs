@@ -16,3 +16,14 @@ else { const h = R(D + 'src/index.html', 'utf8').replace('/*FONTS*/', () => font
   <resources><resource identifier="res" type="webcontent" adlcp:scormtype="sco" href="index.html"><file href="index.html"/></resource></resources>
 </manifest>
 `); } }
+if (process.argv[2] === 'leger') { // même jeu, fichier allégé : moteur élagué (light.mjs), polices réduites aux caractères utiles, code compressé
+  const esbuild = await import('esbuild'), { light, unused } = await import('./light.mjs'), zopfli = (await import('@gfx/zopfli')).default;
+  const LAB = !!process.env.LAB, opt = { entryPoints: [D + 'src/main.js'], bundle: true, minify: true, format: 'esm', target: 'es2022', loader: { '.webp': 'dataurl' }, define: { LAB: String(LAB) }, legalComments: 'none' };
+  const gone = await unused(esbuild, opt), code = (await esbuild.build({ ...opt, write: false, plugins: [light(gone)] })).outputFiles[0].contents;
+  const raw = await zopfli.deflateAsync(code, { numiterations: 30 }), A = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ.-:+=^!/*?&<>()[]{}@%$#', u = Buffer.alloc(Math.ceil(raw.length / 4) * 4); u.set(raw); let s = '';
+  for (let i = 0; i < u.length; i += 4) { let x = u.readUInt32BE(i), t = ''; for (let k = 0; k < 5; k++) { t = A[x % 85] + t; x = Math.floor(x / 85); } s += t; } if (/<\/script|<!--/i.test(s)) throw Error('séquence interdite dans les données');
+  const un = (await esbuild.transform(R(D + 'src/unpack.js', 'utf8'), { minify: true, format: 'esm', target: 'es2022', define: { N: String(code.length) }, banner: '' })).code.trim();
+  const ff = ['regular', 'bold'].map(w => `@font-face{font-family:Heros;font-weight:${w === 'bold' ? 700 : 400};font-display:block;src:url(${b64(`heros-${w}.min.woff2`, 'font/woff2')}) format('woff2')}`).join(''), css = (await esbuild.transform(R(D + 'src/style.css', 'utf8'), { loader: 'css', minify: true, target: 'es2022' })).code.trim();
+  const page = R(D + 'src/index.html', 'utf8').replace(/<meta (property="og:|name="twitter:)[^>]*>\n/g, '').replace('/*FONTS*/', () => ff).replace('/*CSS*/', () => css).replace('/*JS*/', () => `const S="${s}";${un}`).replace(/\n\s*/g, '\n');
+  const f = LAB ? 'leger-lab.html' : 'sous-la-soie-leger.html'; W(D + 'dist/' + f, page); if (LAB) W(D + 'dist/leger-lab.js', code); console.log(f, page.length, 'octets | code du jeu', code.length, '→', raw.length, '| fonctions du moteur retirées', gone.size);
+}

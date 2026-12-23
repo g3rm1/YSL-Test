@@ -22,6 +22,12 @@ npm install
 npm run build
 ```
 
+Version allégée, au rendu identique (`dist/sous-la-soie-leger.html`, 332 Ko au lieu de 783) :
+
+```bash
+node build.mjs leger
+```
+
 ## Composants tiers
 
 - [three.js](https://github.com/mrdoob/three.js), licence MIT, texte dans `THIRD-PARTY.txt`

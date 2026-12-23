@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "",
   "scripts": {
-    "build": "node build.mjs"
+    "build": "node build.mjs leger"
   },
   "keywords": [],
   "author": "",

@@ -22,10 +22,10 @@ npm install
 npm run build
 ```
 
-Version allégée, au rendu identique (`dist/sous-la-soie-leger.html`, 332 Ko au lieu de 783) :
+`index.html` est la version allégée (332 Ko). Version non allégée, au rendu identique (783 Ko, `dist/index.html`) :
 
 ```bash
-node build.mjs leger
+node build.mjs
 ```
 
 ## Composants tiers

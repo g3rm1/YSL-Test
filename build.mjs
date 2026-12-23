@@ -4,7 +4,7 @@ mkdirSync(D + 'dist', { recursive: true });
 const js = async e => (await build({ entryPoints: [D + 'src/' + e], bundle: true, minify: true, format: 'esm', target: 'es2022', write: false, loader: { '.webp': 'dataurl' }, define: { LAB: String(!!process.env.LAB) }, legalComments: 'none' })).outputFiles[0].text.replaceAll('</script', '<\\/script');
 const fonts = ['regular', 'bold'].map(w => `@font-face{font-family:Heros;font-weight:${w === 'bold' ? 700 : 400};font-display:block;src:url(${b64(`heros-${w}.woff2`, 'font/woff2')}) format('woff2')}`).join('');
 if (process.argv[2] === 'preview') W(process.argv[3], `<!DOCTYPE html><meta charset=utf-8><style>${fonts}</style><body><script type=module>${await js('preview.js')}</script>`);
-else { const h = R(D + 'src/index.html', 'utf8').replace('/*FONTS*/', () => fonts).replace('/*CSS*/', () => R(D + 'src/style.css', 'utf8')); const code = await js('main.js'); const page = h.replace('/*JS*/', () => code); W(D + 'dist/index.html', page); if (!process.env.LAB) W(D + 'index.html', page); // index.html : version servie par GitHub Pages
+else { const h = R(D + 'src/index.html', 'utf8').replace('/*FONTS*/', () => fonts).replace('/*CSS*/', () => R(D + 'src/style.css', 'utf8')); const code = await js('main.js'); const page = h.replace('/*JS*/', () => code); W(D + 'dist/index.html', page);
   console.log('dist/index.html', (h.length + code.length) / 1024 | 0, 'Ko');
   if (process.argv[2] === 'pack') { // versions à importer dans une plateforme : aucune adresse externe
     const alone = page.replace(/<meta (property="og:|name="twitter:)[^>]*>\n/g, ''); W(D + 'dist/sous-la-soie.html', alone);
@@ -24,6 +24,7 @@ if (process.argv[2] === 'leger') { // même jeu, fichier allégé : moteur élag
   for (let i = 0; i < u.length; i += 4) { let x = u.readUInt32BE(i), t = ''; for (let k = 0; k < 5; k++) { t = A[x % 85] + t; x = Math.floor(x / 85); } s += t; } if (/<\/script|<!--/i.test(s)) throw Error('séquence interdite dans les données');
   const un = (await esbuild.transform(R(D + 'src/unpack.js', 'utf8'), { minify: true, format: 'esm', target: 'es2022', define: { N: String(code.length) }, banner: '' })).code.trim();
   const ff = ['regular', 'bold'].map(w => `@font-face{font-family:Heros;font-weight:${w === 'bold' ? 700 : 400};font-display:block;src:url(${b64(`heros-${w}.min.woff2`, 'font/woff2')}) format('woff2')}`).join(''), css = (await esbuild.transform(R(D + 'src/style.css', 'utf8'), { loader: 'css', minify: true, target: 'es2022' })).code.trim();
-  const page = R(D + 'src/index.html', 'utf8').replace(/<meta (property="og:|name="twitter:)[^>]*>\n/g, '').replace('/*FONTS*/', () => ff).replace('/*CSS*/', () => css).replace('/*JS*/', () => `const S="${s}";${un}`).replace(/\n\s*/g, '\n');
+  const full = R(D + 'src/index.html', 'utf8').replace('/*FONTS*/', () => ff).replace('/*CSS*/', () => css).replace('/*JS*/', () => `const S="${s}";${un}`).replace(/\n\s*/g, '\n'), page = full.replace(/<meta (property="og:|name="twitter:)[^>]*>\n/g, '');
+  if (!LAB) W(D + 'index.html', full); // version servie par GitHub Pages, avec l'aperçu des liens
   const f = LAB ? 'leger-lab.html' : 'sous-la-soie-leger.html'; W(D + 'dist/' + f, page); if (LAB) W(D + 'dist/leger-lab.js', code); console.log(f, page.length, 'octets | code du jeu', code.length, '→', raw.length, '| fonctions du moteur retirées', gone.size);
 }
